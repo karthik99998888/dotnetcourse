@@ -1,0 +1,191 @@
+### User Management API - Middleware Testing Suite
+### Base URL: https://localhost:7000 (or your configured port)
+### This file contains comprehensive middleware testing scenarios
+
+### STEP 1: AUTHENTICATION TOKEN GENERATION
+
+### 1.1 Generate Admin Token
+POST https://localhost:7000/auth/token?userId=admin001&email=admin@techhive.com&role=Admin
+Content-Type: application/json
+
+### 1.2 Generate User Token  
+POST https://localhost:7000/auth/token?userId=user001&email=user@techhive.com&role=User
+Content-Type: application/json
+
+### STEP 2: PUBLIC ENDPOINT TESTS (No Authentication Required)
+
+### 2.1 Health Check - Should work without token
+GET https://localhost:7000/health
+
+### 2.2 Swagger Access - Should work without token
+GET https://localhost:7000/swagger/index.html
+
+### STEP 3: AUTHENTICATION MIDDLEWARE TESTS
+
+### 3.1 Access Protected Endpoint Without Token - Should return 401
+GET https://localhost:7000/api/users
+Accept: application/json
+
+### 3.2 Access with Invalid Token - Should return 401
+GET https://localhost:7000/api/users
+Accept: application/json
+Authorization: Bearer invalid-token-here
+
+### 3.3 Access with Valid Token - Should work (Replace TOKEN_HERE with actual token from step 1.1)
+GET https://localhost:7000/api/users
+Accept: application/json
+Authorization: Bearer TOKEN_HERE
+
+### 3.4 Access with Expired Token - Should return 401 (Use an old/expired token)
+GET https://localhost:7000/api/users
+Accept: application/json
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.expired.token
+
+### STEP 4: ERROR HANDLING MIDDLEWARE TESTS
+
+### 4.1 Trigger Validation Error - Should return standardized error response
+POST https://localhost:7000/api/users
+Content-Type: application/json
+Authorization: Bearer TOKEN_HERE
+
+{
+  "firstName": "",
+  "lastName": "",
+  "email": "invalid-email",
+  "department": "",
+  "position": ""
+}
+
+### 4.2 Access Non-existent User - Should return standardized 404 error
+GET https://localhost:7000/api/users/999
+Accept: application/json
+Authorization: Bearer TOKEN_HERE
+
+### 4.3 Invalid ID Format - Should return standardized 400 error
+GET https://localhost:7000/api/users/-1
+Accept: application/json
+Authorization: Bearer TOKEN_HERE
+
+### STEP 5: LOGGING MIDDLEWARE TESTS
+
+### 5.1 Valid GET Request - Check logs for request/response logging
+GET https://localhost:7000/api/users/1
+Accept: application/json
+Authorization: Bearer TOKEN_HERE
+
+### 5.2 Valid POST Request - Check logs for request/response logging
+POST https://localhost:7000/api/users
+Content-Type: application/json
+Authorization: Bearer TOKEN_HERE
+
+{
+  "firstName": "Middleware",
+  "lastName": "Test",
+  "email": "middleware.test@techhive.com",
+  "department": "QA",
+  "position": "Middleware Tester",
+  "hireDate": "2024-01-15T00:00:00Z"
+}
+
+### 5.3 Large Request Body - Check logging behavior with larger payloads
+POST https://localhost:7000/api/users
+Content-Type: application/json
+Authorization: Bearer TOKEN_HERE
+
+{
+  "firstName": "Very Long First Name That Might Test Logging Limits",
+  "lastName": "Very Long Last Name That Might Test Logging Limits",
+  "email": "very.long.email.address.for.testing@techhive.com",
+  "department": "Quality Assurance and Testing Department",
+  "position": "Senior Middleware Testing Specialist",
+  "hireDate": "2024-01-15T00:00:00Z"
+}
+
+### STEP 6: COMPLETE MIDDLEWARE PIPELINE TESTS
+
+### 6.1 Valid Complete Flow - Should pass through all middleware successfully
+PUT https://localhost:7000/api/users/1
+Content-Type: application/json
+Authorization: Bearer TOKEN_HERE
+
+{
+  "firstName": "Updated",
+  "lastName": "User",
+  "email": "updated.user@techhive.com",
+  "department": "IT",
+  "position": "Senior Developer",
+  "hireDate": "2023-01-15T00:00:00Z",
+  "isActive": true
+}
+
+### 6.2 Delete Operation - Test full pipeline with DELETE
+DELETE https://localhost:7000/api/users/2
+Authorization: Bearer TOKEN_HERE
+
+### STEP 7: CONCURRENT REQUEST TESTS (Run multiple requests simultaneously)
+
+### 7.1 Concurrent Request 1
+GET https://localhost:7000/api/users
+Accept: application/json
+Authorization: Bearer TOKEN_HERE
+
+### 7.2 Concurrent Request 2
+GET https://localhost:7000/api/users/1
+Accept: application/json
+Authorization: Bearer TOKEN_HERE
+
+### 7.3 Concurrent Request 3
+POST https://localhost:7000/api/users
+Content-Type: application/json
+Authorization: Bearer TOKEN_HERE
+
+{
+  "firstName": "Concurrent",
+  "lastName": "Test1",
+  "email": "concurrent1@techhive.com",
+  "department": "Testing",
+  "position": "Concurrent Tester",
+  "hireDate": "2024-01-15T00:00:00Z"
+}
+
+### STEP 8: EDGE CASE TESTS
+
+### 8.1 Empty Authorization Header
+GET https://localhost:7000/api/users
+Accept: application/json
+Authorization: 
+
+### 8.2 Malformed Authorization Header
+GET https://localhost:7000/api/users
+Accept: application/json
+Authorization: InvalidFormat
+
+### 8.3 Token in Query Parameter (Alternative method)
+GET https://localhost:7000/api/users?token=TOKEN_HERE
+Accept: application/json
+
+### 8.4 Very Long Request Path - Test logging with long URLs
+GET https://localhost:7000/api/users/1?param1=value1&param2=value2&param3=value3&param4=value4&param5=value5
+Accept: application/json
+Authorization: Bearer TOKEN_HERE
+
+### STEP 9: PERFORMANCE TESTS
+
+### 9.1 Rapid Sequential Requests - Test middleware performance
+GET https://localhost:7000/health
+
+### 9.2 Another Rapid Request
+GET https://localhost:7000/health
+
+### 9.3 Another Rapid Request
+GET https://localhost:7000/health
+
+### VALIDATION CHECKLIST:
+### ✓ Authentication middleware blocks unauthorized requests
+### ✓ Error handling middleware provides standardized responses
+### ✓ Logging middleware captures all requests and responses
+### ✓ Middleware pipeline order is correct
+### ✓ Public endpoints remain accessible
+### ✓ Performance is acceptable under load
+### ✓ Concurrent requests are handled properly
+### ✓ Edge cases are handled gracefully
